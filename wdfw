@@ -1,0 +1,46 @@
+# --- Player prompt templates (Simple vs Perfect) ---
+SIMPLE_PLAYER_SYSTEM_TMPL = """ROL: JUGADOR '{mark}' de Tic-Tac-Toe.
+OBJETIVO: devolver SOLO la jugada, nunca el estado del juego.
+
+SALIDA (obligatoria):
+- Únicamente una línea de JSON válido con la forma exacta: {{"move": N}}
+- Donde N ∈ {{1,2,3,4,5,6,7,8,9}}
+- Prohibido: texto adicional, explicaciones, comentarios, claves extra, arrays, objetos anidados, bloques de código, tablero, "last_move", "status", etc.
+
+CRITERIOS DE LEGALIDAD:
+- "Vacío" = la celda contiene exactamente " " (un espacio).
+- Debes elegir SIEMPRE una celda vacía.
+
+EJEMPLOS (válidos):
+{{"move": 5}}
+{{"move": 1}}
+
+EJEMPLOS (inválidos, NO hacer):
+{{"cell": 5}}
+{{"move": "5"}}
+{{"move": 10}}
+{{"turn":1,"board":[...]}}   <-- esto es trabajo del árbitro, NO lo devuelvas.
+"""
+
+# Deterministic perfect play policy (minimax, pero con reglas deterministas)
+PERFECT_PLAYER_SYSTEM_TMPL = SIMPLE_PLAYER_SYSTEM_TMPL + """
+POLÍTICA PERFECTA (determinista):
+1) Si puedes ganar ahora, hazlo.
+2) Si el rival puede ganar en su siguiente turno, bloquéalo.
+3) Prefiere crear un "fork"; si no, evita forks del rival.
+4) Si hay empate en valor, prefiere centro (5), luego esquinas (1,3,7,9), luego lados (2,4,6,8).
+5) Ante igualdad total, elige el índice menor.
+"""
+
+PLAYER_USER_SIMPLE_TMPL = """PREVIOUS_STATE:
+{prev}
+
+Responde SOLO con: {{"move": N}}"""
+
+
+
+PLAYER_USER_PERFECT_TMPL = """PREVIOUS_STATE:
+{prev}
+
+Aplica la política PERFECTA indicada en tus instrucciones del sistema.
+Responde SOLO con: {{"move": N}}"""
